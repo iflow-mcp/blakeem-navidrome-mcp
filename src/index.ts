@@ -55,13 +55,22 @@ async function main(): Promise<void> {
     );
 
     const client = new NavidromeClient(config);
-    await client.initialize();
+    
+    // Allow server to start even if authentication fails (for testing purposes)
+    // This is controlled by the ALLOW_OFFLINE_MODE environment variable
+    const allowOfflineMode = process.env['ALLOW_OFFLINE_MODE'] === 'true';
+    
+    if (allowOfflineMode) {
+      logger.warn('Running in offline mode - skipping server initialization');
+    } else {
+      await client.initialize();
 
-    // Initialize library manager with user data and configuration
-    await libraryManager.initialize(client, config);
+      // Initialize library manager with user data and configuration
+      await libraryManager.initialize(client, config);
 
-    // Initialize filter cache manager for enhanced search functionality
-    await filterCacheManager.initialize(client, config);
+      // Initialize filter cache manager for enhanced search functionality
+      await filterCacheManager.initialize(client, config);
+    }
 
     registerTools(server, client, config);
     registerResources(server, client);
